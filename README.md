@@ -10,7 +10,7 @@
 [![License](https://img.shields.io/badge/license-MIT-green?style=for-the-badge)](https://github.com/s00d/cargo-autoprune/blob/main/LICENSE)
 [![GitHub issues](https://img.shields.io/github/issues/s00d/cargo-autoprune?style=for-the-badge)](https://github.com/s00d/cargo-autoprune/issues)
 [![GitHub stars](https://img.shields.io/github/stars/s00d/cargo-autoprune?style=for-the-badge)](https://github.com/s00d/cargo-autoprune/stargazers)
-[![Donate](https://img.shields.io/badge/Donate-Donationalerts-ff4081?style=for-the-badge)](https://www.donationalerts.com/r/s00d88)
+[![Donate](https://img.shields.io/badge/Donate-DALink-ff4081?style=for-the-badge)](https://dalink.to/s00d88)
 
 Cargo never deletes superseded build artifacts. Every dependency bump, feature flip, `check` vs
 `build`, or `-p x --features y` run gives units a new hash in `target/<profile>/{deps,.fingerprint,build,incremental}`,

@@ -164,6 +164,10 @@ fn batches_without_cargo_delete_everything() {
     let run = |tag: &str, lock_batch| {
         let (mut s, _) = garbage(tag);
         s.crash();
+        // rustc updates the directory after the start time encoded in the session name.
+        for (dir, started) in s.inc.values() {
+            set_mtime(dir, *started + Duration::from_secs(5));
+        }
         s.advance(DAY);
         let r = s.run(&Config {
             lock_batch,

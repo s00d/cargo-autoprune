@@ -282,7 +282,7 @@ pub fn prune_at(profile: &Path, cfg: &Config, now: SystemTime) -> io::Result<Out
         }
         if let Some(fps) = &fp_hashes {
             let unchanged = match &c.guard {
-                Some(g) => mtime(g) == c.mtime,
+                Some((path, observed)) => mtime(path) == *observed,
                 None => c.incremental || !fps.contains(&c.id),
             };
             if !unchanged {

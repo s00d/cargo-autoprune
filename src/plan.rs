@@ -17,7 +17,7 @@
 //! - Without a `Cargo.lock` every unit is grouped like a workspace unit.
 
 use crate::fingerprint::Workspace;
-use crate::fsutil::{par_map, size_of};
+use crate::fsutil::{mtime, par_map, size_of};
 use crate::prune::Config;
 use crate::scan::{Incremental, Unit};
 use std::collections::{BTreeMap, HashMap, HashSet};
@@ -42,10 +42,10 @@ pub(crate) struct Candidate {
     pub(crate) paths: Vec<PathBuf>,
     pub(crate) mtime: Option<SystemTime>,
     pub(crate) incremental: bool,
-    /// File whose mtime was `mtime` at scan time (fingerprint stamp, incremental dir). When the
-    /// lock was released between delete batches, a changed guard means cargo touched the unit:
-    /// it is skipped. `None`: an orphan, valid while no fingerprint for its hash appears.
-    pub(crate) guard: Option<PathBuf>,
+    /// Path and observed mtime to recheck after relocking. For incremental dirs this
+    /// differs from the session start used for matching and eviction order.
+    /// No guard for orphans, which are checked for a new fingerprint instead.
+    pub(crate) guard: Option<(PathBuf, Option<SystemTime>)>,
 }
 
 pub(crate) fn plan(
@@ -128,7 +128,7 @@ pub(crate) fn plan(
             mtime: u.mtime,
             incremental: false,
             reason: "",
-            guard: u.guard.clone(),
+            guard: u.guard.clone().map(|path| (path, u.mtime)),
         };
         if is_dead {
             doomed.push(Candidate {
@@ -320,7 +320,7 @@ pub(crate) fn plan(
             krate: None,
             inodes: Vec::new(),
             id: format!("inc:{dir}"),
-            guard: Some(path.clone()),
+            guard: Some((path.clone(), mtime(&path))),
             paths: vec![path],
             mtime: t,
             incremental: true,
